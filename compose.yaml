@@ -1,0 +1,109 @@
+name: ${COMPOSE_PROJECT_NAME:-ontos-demo}
+
+services:
+  db:
+    image: mysql:8.4@sha256:85b9bf2e29cf836ecb8c2a15a935d4ba0c606631dff1dd79531a11983c638f2a
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    environment:
+      # Clearly labelled demo-only credentials for the local compose network
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-ontos_demo_only_root}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-ontos_demo}
+      MYSQL_USER: ${MYSQL_USER:-ontos_demo}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-ontos_demo_only_pass}
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "--host=127.0.0.1", "--silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    restart: unless-stopped
+    networks:
+      - internal
+
+  engine:
+    image: ghcr.io/fabio-rovai/open-ontologies:1.3.0@sha256:db7a7e0f03ae7c3df4649c81d438a0952033abe4b524d3cd84d59dd617e4207a
+    command: ["serve-http", "--host", "0.0.0.0", "--port", "8085"]
+    user: "65534:65534"
+    environment:
+      HOME: /tmp
+    read_only: true
+    tmpfs:
+      - /tmp
+    volumes:
+      - shacl-exchange:/exchange:ro
+    restart: unless-stopped
+    networks:
+      - internal
+
+  init:
+    build:
+      context: ./app
+      target: init
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: mysql://${MYSQL_USER:-ontos_demo}:${MYSQL_PASSWORD:-ontos_demo_only_pass}@db:3306/${MYSQL_DATABASE:-ontos_demo}
+      OPEN_ONTOLOGIES_URL: http://engine:8085
+    depends_on:
+      db:
+        condition: service_healthy
+      engine:
+        condition: service_started
+    restart: "no"
+    networks:
+      - internal
+
+  app:
+    build:
+      context: ./app
+      target: runtime
+    init: true
+    stop_grace_period: 15s
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      ONTOS_DEMO_READONLY: "1"
+      DATABASE_URL: mysql://${MYSQL_USER:-ontos_demo}:${MYSQL_PASSWORD:-ontos_demo_only_pass}@db:3306/${MYSQL_DATABASE:-ontos_demo}
+      OPEN_ONTOLOGIES_URL: http://engine:8085
+      SHACL_EXCHANGE_DIR: /exchange
+    volumes:
+      - shacl-exchange:/exchange
+    ports:
+      - "127.0.0.1:${APP_PORT:-3000}:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+      engine:
+        condition: service_started
+      init:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+    restart: unless-stopped
+    networks:
+      - internal
+
+volumes:
+  db-data:
+  # Shared in-memory directory so `app` (uid/gid 1000 `node`) writes SHACL shapes
+  # and `engine` (uid 65534, mounted :ro) reads them without permission errors.
+  shacl-exchange:
+    driver_opts:
+      type: tmpfs
+      device: tmpfs
+      o: "uid=1000,gid=1000,mode=0755,size=16m"
+
+networks:
+  internal:
+    driver: bridge
