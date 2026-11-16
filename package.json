@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "license": "AGPL-3.0-only",
-  "description": "Read-only demonstration build of Ontos on the seeded Acme Corp workspace",
+  "description": "Read-only evaluation build of the Ontos enterprise ontology and digital twin platform on the seeded Acme Corp workspace",
   "scripts": {
     "demo": "docker compose up --build -d",
     "demo:down": "docker compose down -v",
