@@ -40,23 +40,26 @@ To stop the stack and remove volumes:
 
 ---
 
-## A guided tour of five things to click
+## A guided tour of six things to click
 
-1. **Dashboard (`/app`): Workspace Overview and Business Risk Findings (`AT-1`, `AT-2`)**
+1. **Ontology Sandbox (`/app/sandbox`): Paste Text -> Live Ontology Construction (`AT-7`)**
+   Paste plain-English business rules, entities, and operational facts (or click any of four built-in presets) to watch a deterministic, client-side constructor synthesize OWL classes, `rdfs:subClassOf` hierarchies, object and datatype properties, SHACL shapes, live conformance checks (including RDFS subclass inheritance), an interactive Cytoscape graph, and downloadable W3C Turtle (`.ttl`) entirely in the browser with zero server writes and zero LLM calls.
+
+2. **Dashboard (`/app`): Workspace Overview and Business Risk Findings (`AT-1`, `AT-2`)**
    Review the Acme Corp operational posture (`3,621` nodes, `7,744` edges, and `6` domain modules: `hr`, `legal`, `compliance`, `finance`, `logistics`, `twin`) alongside the anomaly feed produced by 4 deterministic graph rules (`vendor-payment-without-contract`, `transaction-without-cost-center`, `control-without-evidence-90d`, and `twin-cold-chain-excursion`).
 
-2. **Ontology Studio (`/app/studio`): Explainable Validation and OWL-RL Reasoning (`AT-3`)**
+3. **Ontology Studio (`/app/studio`): Explainable Validation and OWL-RL Reasoning (`AT-3`)**
    Select a domain module (`Human Resources` or `Compliance`), inspect the class hierarchy (`57` classes and `65` properties), view compiled W3C SHACL shapes, and run **Validate SHACL** or **Run Reasoner**. Every validation finding includes its canonical 16-hex SHA-256 signature, 4-node justification tree (`conclusion` -> `premise`, `evidence`, `remediation`), plain-English business explanation, and concrete remediation step.
 
    ![Explainable SHACL Justification Tree](docs/shacl-justification.svg)
 
-3. **Knowledge Graph Explorer (`/app/explorer`): Cross-Domain Traversal and Read-Only SPARQL (`AT-1`, `AT-5`)**
+4. **Knowledge Graph Explorer (`/app/explorer`): Cross-Domain Traversal and Read-Only SPARQL (`AT-1`, `AT-5`)**
    Press `Ctrl+K` / `Cmd+K` to locate `fin:Vendor/V-2291` or `log:Warehouse/WH-Rotterdam`, trace multi-hop relationships across business units, compute shortest paths, or open the **SPARQL 1.1** drawer to run read-only `SELECT` and `ASK` queries. Submitting `INSERT DATA` or `DELETE WHERE` demonstrates how the server-side `isReadOnlySparql` guard refuses every mutating query (`HTTP 400` via the tRPC query endpoint and `HTTP 403` on `GET /api/sparql`).
 
-4. **Digital Twins (`/app/twins`): Cold-Chain Telemetry and DTDL v3 Export (`AT-1`, `AT-2`)**
+5. **Digital Twins (`/app/twins`): Cold-Chain Telemetry and DTDL v3 Export (`AT-1`, `AT-2`)**
    Select the Dublin warehouse cold-chain zone (`dtwin:log/warehouse-01/zone-cold-chain`) to inspect its active temperature excursion (`7.2 °C` above the `6 °C` ceiling of the `[2, 6] °C` operating band), 48-hour telemetry history (`10,512` seeded state-log points across `130` twins), parent warehouse topology (`log:Warehouse/WH-Dublin`), and **Export DTDL v3** (`dtmi:dtdl:context;3` `Interface` JSON-LD document).
 
-5. **Audit Chain (`/app/audit`): Cryptographic Integrity and Tamper Detection (`AT-4`)**
+6. **Audit Chain (`/app/audit`): Cryptographic Integrity and Tamper Detection (`AT-4`)**
    Click **Verify Chain** to recompute `SHA-256((prevHash ?? "") + canonicalJson(payload))` across all `25` seeded governance events (`intact: true`). Modifying any row's payload, hash, or `prevHash` pointer in MySQL causes verification to fail (`intact: false`) and report the exact `brokenAtRowId`.
 
    ![SHA-256 Audit Chain Verification](docs/audit-chain.svg)
@@ -71,6 +74,7 @@ This repository is a **read-only evaluation build** of the Ontos core semantic, 
 |---|---|---|---|
 | Seeded Acme Corp workspace (`3,621` nodes, `7,744` edges, `6` modules, `57` classes, `65` properties) | Deterministic `mulberry32` generator with 100% fictional entities (`@acme.example.com`), cross-module edges, and UI/API count parity within 1% | Multi-workspace persistence and custom workspace creation | `AT-1` |
 | Ontology browser & W3C export (`/app/library`, `/app/studio`) | Class tree, property domain/range inspector, version diff viewer, and Turtle / OWL export | Interactive class, property, and SHACL shape authoring and publishing | `AT-1`, `AT-3` |
+| Interactive text-to-ontology sandbox (`/app/sandbox`) | Deterministic client-side browser parser constructing OWL classes, hierarchies, properties, SHACL shapes, live conformance checks, Cytoscape graph, and downloadable W3C Turtle from pasted prose with zero server writes | Multi-user ontology authoring, persistent data ingestion, and approval workflows | `AT-5`, `AT-6`, `AT-7` |
 | Explainable SHACL (`xpSHACL`) & OWL-RL reasoning | W3C SHACL validation over Oxigraph; justification tree (`conclusion`, `premise`, `evidence`, `remediation`), canonical 16-hex SHA-256 signature, explanation, and remediation | Pre-commit SHACL import gates on external data ingestion | `AT-3` |
 | Deterministic anomaly detection (no LLM) | `4` deterministic graph-pattern rules (`vendor-payment-without-contract`, `transaction-without-cost-center`, `control-without-evidence-90d`, `twin-cold-chain-excursion`) surfacing planted anomalies with evidence subgraphs | Full enterprise anomaly rule library and scheduled background scans | `AT-2` |
 | Digital twins & DTDL v3 export (`/app/twins`) | `130` digital twins + `9` `dtwin:TwinModel` descriptors, `10,512` telemetry points, topology graph, and Microsoft DTDL v3 (`dtmi:dtdl:context;3`) export | Live IoT/MQTT/webhook telemetry ingestion and twin state mutation | `AT-1`, `AT-2` |

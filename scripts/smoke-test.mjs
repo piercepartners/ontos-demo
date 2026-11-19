@@ -103,6 +103,7 @@ async function main() {
     "/app",
     "/app/library",
     "/app/studio",
+    "/app/sandbox",
     "/app/explorer",
     "/app/insights",
     "/app/twins",

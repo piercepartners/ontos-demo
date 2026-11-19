@@ -15,6 +15,7 @@ const Twins = lazy(() => import('./pages/Twins'))
 const Audit = lazy(() => import('./pages/Audit'))
 const Guide = lazy(() => import('./pages/Guide'))
 const Landscape = lazy(() => import('./pages/Landscape'))
+const Sandbox = lazy(() => import('./pages/Sandbox'))
 
 function RouteFallback() {
   return (
@@ -60,6 +61,14 @@ export default function App() {
               element={
                 <Suspense fallback={<RouteFallback />}>
                   <Studio />
+                </Suspense>
+              }
+            />
+            <Route
+              path="sandbox"
+              element={
+                <Suspense fallback={<RouteFallback />}>
+                  <Sandbox />
                 </Suspense>
               }
             />

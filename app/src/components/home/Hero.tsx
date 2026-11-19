@@ -1,7 +1,7 @@
 import { Suspense, lazy, useRef } from 'react';
 import { Link } from 'react-router';
 import { motion, useScroll, useTransform } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, FlaskConical } from 'lucide-react';
 import { EXPO_OUT, usePrefersReducedMotion } from '@/components/home/motion';
 
 const HeroGraph = lazy(() => import('@/components/home/HeroGraph'));
@@ -107,6 +107,13 @@ export function Hero() {
           >
             Launch the Acme Demo
             <ArrowRight className="size-4 transition-transform duration-150 group-hover:translate-x-1" />
+          </Link>
+          <Link
+            to="/app/sandbox"
+            className="inline-flex items-center gap-2 rounded-xl border border-iris/40 bg-iris/10 px-6 py-3 text-[15px] font-medium text-text-accent backdrop-blur transition-colors duration-150 hover:bg-iris/20"
+          >
+            <FlaskConical className="size-4" />
+            Try Text-to-Ontology Sandbox
           </Link>
           <a
             href="#architecture"

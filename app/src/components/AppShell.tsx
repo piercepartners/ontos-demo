@@ -4,6 +4,7 @@ import {
   Bell,
   BookCopy,
   Compass,
+  FlaskConical,
   LayoutDashboard,
   MapIcon,
   Menu,
@@ -52,6 +53,7 @@ const NAV_SECTIONS: NavSection[] = [
     items: [
       { label: 'Module Library', to: '/app/library', icon: BookCopy },
       { label: 'Ontology Studio', to: '/app/studio', icon: PencilRuler },
+      { label: 'Ontology Sandbox', to: '/app/sandbox', icon: FlaskConical },
     ],
   },
   {
@@ -72,6 +74,7 @@ const NAV_SECTIONS: NavSection[] = [
 const CRUMB_NAMES: Record<string, string> = {
   library: 'Module Library',
   studio: 'Ontology Studio',
+  sandbox: 'Ontology Sandbox',
   explorer: 'Graph Explorer',
   twins: 'Twin Explorer',
   insights: 'Insights',
